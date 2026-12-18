@@ -1,0 +1,428 @@
+--Ryan Russell
+
+--Test Tables--
+
+CREATE TABLE RR_Book
+(
+ISBN VARCHAR(13) NOT NULL,
+title VARCHAR(100) NOT NULL,
+author VARCHAR(100) NOT NULL,
+price DECIMAL(6, 2) NOT NULL,
+stock_quantity INT NOT NULL,
+PRIMARY KEY (ISBN)
+);
+
+CREATE TABLE RR_Customer
+(
+customer_id INT NOT NULL,
+name VARCHAR(100) NOT NULL,
+address VARCHAR(200) NULL,
+phone VARCHAR(15) NULL,
+email VARCHAR(100) UNIQUE,
+PRIMARY KEY (customer_id)
+);
+
+CREATE TABLE RR_Employee
+(
+employee_id int NOT NULL,
+name VARCHAR(100) NOT NULL,
+position VARCHAR(50) NOT NULL,
+contact_details VARCHAR(150) NULL,
+PRIMARY KEY (employee_id)
+);
+
+CREATE TABLE RR_Order
+(
+order_id VARCHAR(5) NOT NULL,
+employee_id int NOT NULL,
+customer_id INT NOT NULL,
+order_date DATE NOT NULL,
+order_time VARCHAR(8) NOT NULL,
+PRIMARY KEY (order_id),
+FOREIGN KEY(customer_id) REFERENCES RR_Customer(customer_id),
+FOREIGN KEY(employee_id) REFERENCES RR_Employee(employee_id)
+);
+
+CREATE TABLE RR_OrderItem
+(
+order_item_id VARCHAR(6) NOT NULL,
+order_id VARCHAR(5) NOT NULL,
+ISBN VARCHAR(13) NOT NULL,
+quantity INT NOT NULL,
+PRIMARY KEY (order_item_id),
+FOREIGN KEY(ISBN) REFERENCES RR_Book,
+FOREIGN KEY(order_id) REFERENCES RR_Order
+);
+
+CREATE SEQUENCE sequence_1
+start with 101
+increment by 1;
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780131103627', 'The C Programming Language', 'Brian Kernighan', 40.50, 100);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780132350884', 'Clean Code', 'Robert Martin', 30.99, 75);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9781491950357', 'Designing Data-Intensive Applications', 'Martin Kleppmann',
+55.99, 50);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780262033848', 'Introduction to Algorithms', 'Thomas H. Cormen', 85.00, 25);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780131101630', 'The Art of Computer Programming', 'Donald Knuth', 90.00, 10);
+
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(sequence_1.nextval, 'John Doe', '123 Elm St, Springfield', '555-1234',
+'johndoe@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(sequence_1.nextval, 'Jane Smith', '456 Maple Ave, Springfield', '555-5678',
+'janesmith@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(sequence_1.nextval, 'Bob Johnson', '789 Oak Blvd, Springfield', '555-8765',
+'bobjohnson@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(sequence_1.nextval, 'Alice Davis', '321 Pine Ln, Springfield', '555-4321',
+'alicedavis@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(sequence_1.nextval, 'Charlie Brown', '654 Cedar Ct, Springfield', '555-9876',
+'charliebrown@example.com');
+
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(1, 'Emily Stone', 'Manager', 'emily.stone@bookstore.com');
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(2, 'David Miller', 'Cashier', 'david.miller@bookstore.com');
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(3, 'Sophia Harris', 'Sales Associate', 'sophia.harris@bookstore.com');
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(4, 'Lucas Wright', 'Stock Clerk', 'lucas.wright@bookstore.com');
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(5, 'Grace Lee', 'Assistant Manager', 'grace.lee@bookstore.com');
+
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, order_time)
+VALUES
+('o1', 102, 1, TO_DATE('2024-09-25', 'YYYY-MM-DD'), '08:00:00');
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, order_time)
+VALUES
+('o2', 102, 2, TO_DATE('2024-09-26', 'YYYY-MM-DD'), '08:00:00');
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, order_time)
+VALUES
+('o3', 103, 3, TO_DATE('2024-09-27', 'YYYY-MM-DD'), '08:30:00');
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, order_time)
+VALUES
+('o4', 101, 1, TO_DATE('2024-09-28', 'yyyy-MM-dd'), '09:00:00');
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, order_time)
+VALUES
+('o5', 105, 4, TO_DATE('2024-09-29', 'yyyy-MM-dd'), '09:30:00');
+
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi1', 'o1', '9780131103627', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi2', 'o1', '9780132350884', 2);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi3', 'o2', '9780132350884', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi4', 'o3', '9781491950357', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi5', 'o4', '9780262033848', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+('oi6', 'o5', '9780131101630', 1);
+
+--------------------------
+--Start of Project Check--
+--------------------------
+
+--First create the dimension and fact tables
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS RR_Fact_Sales';
+    EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS RR_Dimension_Book';
+    EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS RR_Dimension_Customer';
+    EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS RR_Dimension_Employee';
+    EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS RR_Dimension_Time';
+END;
+/
+
+CREATE TABLE RR_Dimension_Book
+(
+ book_key INT NOT NULL,
+ ISBN VARCHAR(13) NOT NULL,
+ title VARCHAR(100) NOT NULL,
+ author VARCHAR(100) NOT NULL,
+ price DECIMAL(6,2) NOT NULL,
+ stock_quantity INT NOT NULL,
+ PRIMARY KEY (book_key)
+);
+
+CREATE TABLE RR_Dimension_Customer
+(
+ customer_key INT NOT NULL,
+ customer_id INT NOT NULL,
+ name VARCHAR(100) NOT NULL,
+ address VARCHAR(200),
+ phone VARCHAR(15),
+ email VARCHAR(100) UNIQUE, 
+ PRIMARY KEY (customer_key)
+);
+
+CREATE TABLE RR_Dimension_Employee
+(
+ employee_key INT NOT NULL,
+ employee_id INT NOT NULL,
+ name VARCHAR(100) NOT NULL,
+ position VARCHAR(50) NOT NULL,
+ contact_details VARCHAR(150), 
+ PRIMARY KEY (employee_key)
+);
+
+CREATE TABLE RR_Dimension_Time
+(
+ time_key INT NOT NULL,
+ full_date DATE NOT NULL,
+ year INT NOT NULL,
+ month INT NOT NULL,
+ day_of_week VARCHAR(10) NOT NULL,
+ day_of_month INT NOT NULL,
+ time_of_day TIMESTAMP NOT NULL,
+ quarter INT NOT NULL,
+ PRIMARY KEY (time_key)
+);
+
+CREATE TABLE RR_Fact_Sales
+(
+ saleID INT NOT NULL,
+ time_key INT NOT NULL REFERENCES RR_Dimension_Time(time_key),
+ book_key INT NOT NULL REFERENCES RR_Dimension_Book(book_key),
+ customer_key INT NOT NULL REFERENCES RR_Dimension_Customer(customer_key),
+ employee_key INT REFERENCES RR_Dimension_Employee(employee_key),
+ total_amount INT NOT NULL,
+ quantity INT NOT NULL,
+ PRIMARY KEY (saleID)
+);
+
+--Create sequences for inserting keys
+CREATE SEQUENCE seq_dim_book
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_dim_customer
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_dim_employee
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_dim_time
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_fact_sales
+START WITH 1
+INCREMENT BY 1;
+
+--Populate each dimension with values from operational tables
+--Create sequential keys for each row
+BEGIN
+  FOR book IN (SELECT * FROM RR_Book) LOOP
+    INSERT INTO RR_Dimension_Book (book_key, ISBN, title, author, price, 
+    stock_quantity) VALUES 
+    (
+        seq_dim_book.NEXTVAL, 
+        book.ISBN, 
+        book.title, 
+        book.author, 
+        book.price, 
+        book.stock_quantity
+    );
+  END LOOP;
+  COMMIT;
+END;
+/
+
+BEGIN
+  FOR customer IN (SELECT * FROM RR_Customer) LOOP
+    INSERT INTO RR_Dimension_Customer (customer_key, customer_id, name, 
+    address, phone, email) VALUES 
+    (
+        seq_dim_customer.NEXTVAL, 
+        customer.customer_id, 
+        customer.name, 
+        customer.address, 
+        customer.phone, 
+        customer.email
+    );
+  END LOOP;
+  COMMIT;
+END;
+/
+
+BEGIN
+  FOR employee IN (SELECT * FROM RR_Employee) LOOP
+    INSERT INTO RR_Dimension_Employee (employee_key, employee_id, name, 
+    position, contact_details) VALUES 
+    (
+        seq_dim_employee.NEXTVAL, 
+        employee.employee_id, 
+        employee.name, 
+        employee.position, 
+        employee.contact_details
+    );
+  END LOOP;
+  COMMIT;
+END;
+/
+
+--Extracts/Seperates data from order_date
+BEGIN
+  FOR time IN 
+  (
+    SELECT DISTINCT 
+      TO_CHAR(order_date, 'YYYYMMDD') AS time_key,
+      order_date AS full_date,
+      EXTRACT(YEAR FROM order_date) AS year,
+      EXTRACT(MONTH FROM order_date) AS month,
+      TO_CHAR(order_date, 'Day') AS day_of_week,
+      EXTRACT(DAY FROM order_date) AS day_of_month,
+      TO_TIMESTAMP(order_time, 'HH24:MI:SS') AS time_of_day,
+      CEIL(EXTRACT(MONTH FROM order_date) / 3) AS quarter
+    FROM RR_Order
+  ) LOOP
+    INSERT INTO RR_Dimension_Time (time_key, full_date, year, month, 
+    day_of_week, day_of_month, time_of_day, quarter) VALUES 
+    (
+      seq_dim_time.NEXTVAL, 
+      time.full_date, 
+      time.year, 
+      time.month, 
+      time.day_of_week, 
+      time.day_of_month, 
+      time.time_of_day, 
+      time.quarter
+    );
+  END LOOP;
+  COMMIT;
+END;
+/
+
+--Populate fact table using order, order item, and book tables
+--The select statement grabs records for each instance of an order item
+--We get values that can be compared to match each sale to a dimension
+--We then fetch extra details from book like price to get total cost
+BEGIN
+    FOR sale IN 
+    (
+      SELECT 
+        o.order_id,
+        o.customer_id,
+        o.employee_id,
+        oi.ISBN,
+        oi.quantity,
+        b.price,
+        (oi.quantity * b.price) AS total_cost,
+        o.order_date
+      FROM RR_Order o, RR_OrderItem oi, RR_Book b
+      WHERE o.order_id = oi.order_id AND oi.ISBN = b.ISBN
+    ) LOOP
+      INSERT INTO RR_Fact_Sales (saleID, time_key, book_key, customer_key, 
+      employee_key, total_amount, quantity) VALUES 
+      (
+        seq_fact_sales.NEXTVAL, 
+        (SELECT time_key FROM RR_Dimension_Time WHERE full_date = sale.order_date), 
+        (SELECT book_key FROM RR_Dimension_Book WHERE ISBN = sale.ISBN), 
+        (SELECT customer_key FROM RR_Dimension_Customer WHERE customer_id = sale.customer_id), 
+        (SELECT employee_key FROM RR_Dimension_Employee WHERE employee_id = sale.employee_id), 
+        sale.total_cost, 
+        sale.quantity
+      );
+    END LOOP;
+    COMMIT;
+END;
+/
+
+--Display fact table, use dimension tables for details/descriptions/names
+DECLARE
+  v_saleID RR_Fact_Sales.saleID%TYPE;
+  v_full_date RR_Dimension_Time.full_date%TYPE;
+  v_title RR_Dimension_Book.title%TYPE;
+  v_customer_name RR_Dimension_Customer.name%TYPE;
+  v_employee_name RR_Dimension_Employee.name%TYPE;
+  v_total_amount RR_Fact_Sales.total_amount%TYPE;
+  v_quantity RR_Fact_Sales.quantity%TYPE;
+BEGIN
+  FOR sale IN (SELECT * FROM RR_Fact_Sales) LOOP
+    SELECT full_date INTO v_full_date
+    FROM RR_Dimension_Time
+    WHERE time_key = sale.time_key;
+  
+    SELECT title INTO v_title
+    FROM RR_Dimension_Book
+    WHERE book_key = sale.book_key;
+    
+    SELECT name INTO v_customer_name
+    FROM RR_Dimension_Customer
+    WHERE customer_key = sale.customer_key;
+    
+    SELECT name INTO v_employee_name
+    FROM RR_Dimension_Employee
+    WHERE employee_key = sale.employee_key;
+    
+    DBMS_OUTPUT.PUT_LINE('------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Sale ID: ' || sale.saleID);
+    DBMS_OUTPUT.PUT_LINE('Full Date: ' || v_full_date);
+    DBMS_OUTPUT.PUT_LINE('Book Title: ' || v_title);
+    DBMS_OUTPUT.PUT_LINE('Customer Name: ' || v_customer_name);
+    DBMS_OUTPUT.PUT_LINE('Employee Name: ' || v_employee_name);
+    DBMS_OUTPUT.PUT_LINE('Total Amount: $' || TO_CHAR(sale.total_amount, '999.99'));
+    DBMS_OUTPUT.PUT_LINE('Quantity: ' || sale.quantity);
+  END LOOP;
+END;
+/
+
+--**************************************************************************************
+/*
+------------------------------------
+Sale ID: 1
+Full Date: 25-SEP-24
+Book Title: The C Programming Language
+Customer Name: Jane Smith
+Employee Name: Emily Stone
+Total Amount: $  41.00
+Quantity: 1
+------------------------------------
+Sale ID: 2
+Full Date: 25-SEP-24
+Book Title: Clean Code
+Customer Name: Jane Smith
+Employee Name: Emily Stone
+Total Amount: $  62.00
+Quantity: 2
+------------------------------------
+Sale ID: 3
+Full Date: 26-SEP-24
+Book Title: Clean Code
+Customer Name: Jane Smith
+Employee Name: David Miller
+Total Amount: $  31.00
+Quantity: 1
+------------------------------------
+Sale ID: 4
+Full Date: 27-SEP-24
+Book Title: Designing Data-Intensive Applications
+Customer Name: Bob Johnson
+Employee Name: Sophia Harris
+Total Amount: $  56.00
+Quantity: 1
+------------------------------------
+Sale ID: 5
+Full Date: 28-SEP-24
+Book Title: Introduction to Algorithms
+Customer Name: John Doe
+Employee Name: Emily Stone
+Total Amount: $  85.00
+Quantity: 1
+------------------------------------
+Sale ID: 6
+Full Date: 29-SEP-24
+Book Title: The Art of Computer Programming
+Customer Name: Charlie Brown
+Employee Name: Lucas Wright
+Total Amount: $  90.00
+Quantity: 1
+*/

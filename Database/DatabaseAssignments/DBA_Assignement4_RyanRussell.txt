@@ -1,0 +1,213 @@
+BEGIN
+  EXECUTE IMMEDIATE '
+  CREATE TABLE IF NOT EXISTS CUSTOMERS(
+  ID INT NOT NULL,
+  NAME VARCHAR (20) NOT NULL,
+  AGE INT NOT NULL,
+  ADDRESS CHAR (25),
+  SALARY DECIMAL (18, 2),
+  PRIMARY KEY (ID))';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (1, ''Ramesh'', 32, ''Ahmedabad'', 2000.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (2, ''Khilan'', 25, ''Delhi'', 1500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (3, ''Kaushik'', 23, ''Kota'', 2000.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (4, ''Chaitali'', 25, ''Mumbai'', 6500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (5, ''Hardik'', 27, ''Bhopal'', 8500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (6, ''Komal'', 22, ''MP'', 4500.00)';
+END;
+/
+
+DECLARE
+  found_salary CUSTOMERS.SALARY%TYPE;
+  highest_salary_num CUSTOMERS.SALARY%TYPE;
+
+  FUNCTION get_salary_by_id (v_id in NUMBER)
+  RETURN NUMBER
+  IS
+    v_sal CUSTOMERS.SALARY%TYPE;
+  BEGIN
+    select salary
+    into v_sal
+    from CUSTOMERS
+    where id = v_id;
+  
+    return v_sal;
+  END;
+
+  PROCEDURE display_customers
+  IS
+  BEGIN
+    FOR customer IN (SELECT ID, NAME, AGE, ADDRESS, SALARY FROM CUSTOMERS) LOOP
+      dbms_output.put_line('------------------------------------');
+      dbms_output.put_line('id: ' || customer.ID);
+      dbms_output.put_line('customer name: ' || customer.NAME);
+      dbms_output.put_line('age: ' || customer.AGE);
+      dbms_output.put_line('address: ' || customer.ADDRESS);
+      dbms_output.put_line('salary: ' || customer.SALARY);
+      dbms_output.new_line;
+    END LOOP;
+  END;
+  
+  PROCEDURE insert_customers
+  IS
+    TYPE nameArray IS VARRAY(5) OF CUSTOMERS.NAME%TYPE;
+    TYPE ageArray IS VARRAY(5) OF CUSTOMERS.AGE%TYPE;
+    TYPE idArray IS VARRAY(5) OF CUSTOMERS.ID%TYPE;
+    names nameArray;
+    ages ageArray;
+    ids idArray;
+  BEGIN
+    names := nameArray('Justin Time', 'Miles Ahead', 'Mark Myword', 'Ella Vator', 'Anita Bath');
+    ages := ageArray(24, 32, 25, 48, 35);
+    ids := idArray(7, 8, 9, 10, 11);
+
+    FOR i IN 1 .. names.COUNT LOOP
+      INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) 
+      VALUES (ids(i), names(i), ages(i), '-', 0.00);
+    END LOOP;
+  END;
+  
+  PROCEDURE check_salaries (min_age IN CUSTOMERS.AGE%TYPE, max_salary IN CUSTOMERS.SALARY%TYPE)
+  IS
+  BEGIN
+    FOR customer IN (SELECT ID, NAME, AGE, ADDRESS, SALARY FROM CUSTOMERS) LOOP
+      IF customer.AGE > min_age THEN
+        IF customer.SALARY < max_salary THEN
+          dbms_output.put_line('------------------------------------');
+          dbms_output.put_line('id: ' || customer.ID);
+          dbms_output.put_line('customer name: ' || customer.NAME);
+          dbms_output.put_line('age: ' || customer.AGE);
+          dbms_output.put_line('address: ' || customer.ADDRESS);
+          dbms_output.put_line('salary: ' || customer.SALARY);
+          dbms_output.new_line;
+        END IF;
+      END IF;
+    END LOOP;
+  END;
+  
+  FUNCTION highest_salary
+  RETURN CUSTOMERS.SALARY%TYPE
+  IS
+    high_sal CUSTOMERS.SALARY%TYPE;
+  BEGIN
+    select MAX(salary) into high_sal from CUSTOMERS;
+    dbms_output.put_line('Highest Salary: ' || high_sal);
+    return high_sal;
+  END;
+
+BEGIN
+ insert_customers();
+  display_customers();
+  dbms_output.put_line('************************************************************************');
+  
+  found_salary := get_salary_by_id(1);
+  dbms_output.put_line('Salary for ID 1: ' || found_salary);
+  dbms_output.put_line('************************************************************************');
+
+  highest_salary_num := highest_salary();
+  dbms_output.put_line('************************************************************************');
+
+  dbms_output.put_line('------------------------------------');
+  dbms_output.put_line('Customers older than 25 with salaries below $5000');
+  check_salaries(25, 5000);
+END;
+/
+
+--Output:
+--
+--------------------------------------
+--id: 1
+--customer name: Ramesh
+--age: 32
+--address: Ahmedabad
+--salary: 2000
+--------------------------------------
+--id: 2
+--customer name: Khilan
+--age: 25
+--address: Delhi
+--salary: 1500
+--------------------------------------
+--id: 3
+--customer name: Kaushik
+--age: 23
+--address: Kota
+--salary: 2000
+--------------------------------------
+--id: 4
+--customer name: Chaitali
+--age: 25
+--address: Mumbai
+--salary: 6500
+--------------------------------------
+--id: 5
+--customer name: Hardik
+--age: 27
+--address: Bhopal
+--salary: 8500
+--------------------------------------
+--id: 6
+--customer name: Komal
+--age: 22
+--address: MP
+--salary: 4500
+--------------------------------------
+--id: 7
+--customer name: Justin Time
+--age: 24
+--address: -
+--salary: 0
+--------------------------------------
+--id: 8
+--customer name: Miles Ahead
+--age: 32
+--address: -
+--salary: 0
+--------------------------------------
+--id: 9
+--customer name: Mark Myword
+--age: 25
+--address: -
+--salary: 0
+--------------------------------------
+--id: 10
+--customer name: Ella Vator
+--age: 48
+--address: -
+--salary: 0
+--------------------------------------
+--id: 11
+--customer name: Anita Bath
+--age: 35
+--address: -
+--salary: 0
+--************************************************************************
+--Salary for ID 1: 2000
+--************************************************************************
+--Highest Salary: 8500
+--************************************************************************
+--------------------------------------
+--Customers older than 25 with salaries below $5000
+--------------------------------------
+--id: 1
+--customer name: Ramesh
+--age: 32
+--address: Ahmedabad
+--salary: 2000
+--------------------------------------
+--id: 8
+--customer name: Miles Ahead
+--age: 32
+--address: -
+--salary: 0
+--------------------------------------
+--id: 10
+--customer name: Ella Vator
+--age: 48
+--address: -
+--salary: 0
+--------------------------------------
+--id: 11
+--customer name: Anita Bath
+--age: 35
+--address: -
+--salary: 0

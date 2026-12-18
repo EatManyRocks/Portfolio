@@ -1,0 +1,960 @@
+//CREATE TABLE
+
+CREATE TABLE Sale
+(
+  typeOfSale VARCHAR(16) NOT NULL,
+  amount NUMERIC(9,2) NOT NULL,
+  startDate DATE NOT NULL,
+  endDate DATE NOT NULL,
+  saleID INT NOT NULL,
+  PRIMARY KEY (saleID)
+);
+
+CREATE TABLE Customer
+(
+  custName VARCHAR(128) NOT NULL,
+  custAddress VARCHAR(128) NOT NULL,
+  phoneNumber VARCHAR(15) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  custID INT NOT NULL,
+  PRIMARY KEY (custID)
+);
+
+CREATE TABLE Store
+(
+  storeLocation VARCHAR(64) NOT NULL,
+  storeID INT NOT NULL,
+  PRIMARY KEY (storeID)
+);
+
+CREATE TABLE BookSeries
+(
+  series VARCHAR(64) NOT NULL,
+  seriesID INT NOT NULL,
+  PRIMARY KEY (seriesID)
+);
+
+CREATE TABLE Book
+(
+  title VARCHAR(128) NOT NULL,
+  isbn BIGINT NOT NULL,
+  price NUMERIC(9,2) NOT NULL,
+  author VARCHAR(128) NOT NULL,
+  releaseDate DATE NOT NULL,
+  bookDescription VARCHAR(512) NOT NULL,
+  saleID INT,
+  seriesID INT,
+  PRIMARY KEY (isbn),
+  FOREIGN KEY (saleID) REFERENCES Sale(saleID),
+  FOREIGN KEY (seriesID) REFERENCES BookSeries(seriesID)
+);
+
+CREATE TABLE Review
+(
+  revDate DATE NOT NULL,
+  rating NUMERIC(2,1) NOT NULL,
+  revDescription VARCHAR(512),
+  reviewID INT NOT NULL,
+  isbn BIGINT NOT NULL,
+  custID INT NOT NULL,
+  PRIMARY KEY (reviewID),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn),
+  FOREIGN KEY (custID) REFERENCES Customer(custID)
+);
+
+CREATE TABLE Employee
+(
+  email VARCHAR(254) NOT NULL,
+  phoneNumber VARCHAR(15) NOT NULL,
+  position VARCHAR(64) NOT NULL,
+  empName VARCHAR(128) NOT NULL,
+  employeeID INT NOT NULL,
+  storeID INT NOT NULL,
+  PRIMARY KEY (employeeID),
+  FOREIGN KEY (storeID) REFERENCES Store(storeID)
+);
+
+CREATE TABLE BookOrder
+(
+  orderDate DATE NOT NULL,
+  total NUMERIC(9,2) NOT NULL,
+  orderID INT NOT NULL,
+  orderStatus VARCHAR(32) NOT NULL,
+  custID INT NOT NULL,
+  employeeID INT NOT NULL,
+  PRIMARY KEY (orderID),
+  FOREIGN KEY (custID) REFERENCES Customer(custID),
+  FOREIGN KEY (employeeID) REFERENCES Employee(employeeID)
+);
+
+CREATE TABLE OrderItem
+(
+  quantitySold INT NOT NULL,
+  itemNo INT NOT NULL,
+  orderID INT NOT NULL,
+  isbn BIGINT NOT NULL,
+  PRIMARY KEY (itemNo, orderID),
+  FOREIGN KEY (orderID) REFERENCES BookOrder(orderID),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn)
+);
+
+CREATE TABLE Rental
+(
+  returnDate DATE NOT NULL,
+  rentalDate DATE NOT NULL,
+  rentalID INT NOT NULL,
+  cost NUMERIC(9,2) NOT NULL,
+  isbn BIGINT NOT NULL,
+  custID INT NOT NULL,
+  PRIMARY KEY (rentalID),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn),
+  FOREIGN KEY (custID) REFERENCES Customer(custID)
+);
+
+CREATE TABLE Wishlist
+(
+  custID INT NOT NULL,
+  isbn BIGINT NOT NULL,
+  PRIMARY KEY (custID, isbn),
+  FOREIGN KEY (custID) REFERENCES Customer(custID),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn)
+);
+
+CREATE TABLE Inventory
+(
+  stock INT NOT NULL,
+  numberSold INT NOT NULL,
+  isbn BIGINT NOT NULL,
+  storeID INT NOT NULL,
+  PRIMARY KEY (isbn, StoreID),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn),
+  FOREIGN KEY (storeID) REFERENCES Store(storeID)
+);
+
+//INSERTS
+
+INSERT INTO Store
+           (storeID
+           ,storeLocation)
+     VALUES
+           (
+	   1
+           ,'Webster'
+	   )
+	   ,(
+	   2
+	   ,'ChesterField'
+	   )
+	   ,(
+	   3
+	   ,'Eureka'
+	   )
+	   ,(
+	   4
+	   ,'Pevely'
+	   )
+	   ,(
+	   5
+	   ,'Oakville'
+	   );
+
+INSERT INTO Sale
+     VALUES
+           (
+	   'BOGO'
+           ,3
+           ,GETDATE()
+           ,'20241024'
+           ,567
+	   )
+	   ,(
+	   'BOGO'
+	   ,2
+	   ,GETDATE()
+	   ,'20241024'
+	   ,568
+	   )
+	   ,(
+	   'Discount'
+	   ,0.30
+	   ,GETDATE()
+	   ,'20241024'
+	   ,569
+	   )
+	   ,(
+	   'Discount'
+	   ,0.50
+	   ,GETDATE()
+	   ,'20241024'
+	   ,570
+	   )
+	   ,(
+	   'BOGO'
+	   ,2
+	   ,'20241124'
+	   ,'20241224'
+	   ,571
+	   );
+
+INSERT INTO Customer
+     VALUES
+           (52
+           ,'David. Z'
+           ,'132 House Ln.'
+           ,'13332125555'
+           ,'dz132@gmail.com'
+	   )
+	   ,(
+	   53
+           ,'Bob L.'
+           ,'64 Apartment'
+           ,'13332126666'
+           ,'bl64@gmail.com'
+	   )
+	   ,(
+	   54
+           ,'Tod R.'
+           ,'324 Living Rd.'
+           ,'13332127777'
+           ,'tr324@gmail.com'
+	   )
+	   ,(
+	   55
+           ,'Sue P.'
+           ,'78 Place St.'
+           ,'13332128888'
+           ,'sp78@gmail.com'
+	   )
+	   ,(
+	   56
+           ,'Bea L.'
+           ,'900 Home Rd.'
+           ,'13332129999'
+           ,'bl900@gmail.com'
+	   );
+
+INSERT INTO Inventory
+           (storeID
+           ,isbn
+           ,stock
+           ,numberSold)
+     VALUES
+           (1, 1112223334445, 500, 60),
+           (1, 1231231231231, 620, 80),
+           (1, 1234567890123, 475, 55),
+           (1, 3334445556667, 540, 63),
+           (2, 4567890123456, 600, 85),
+           (2, 5556667778889, 590, 77),
+           (2, 7894561237890, 530, 50),
+           (3, 9876543210123, 605, 82),
+           (3, 9998887776665, 460, 45),
+           (3, 1112223334445, 570, 70),
+           (4, 1231231231231, 480, 52),
+           (4, 1234567890123, 625, 88),
+           (5, 3334445556667, 515, 60),
+           (5, 4567890123456, 655, 91),
+           (5, 5556667778889, 490, 58);
+
+
+INSERT INTO Book
+           (title
+           ,isbn
+           ,price
+           ,author
+           ,releaseDate
+           ,bookDescription
+           ,genre
+           ,saleID
+           ,seriesID)
+     VALUES
+           (
+	   'Harry Man: Living Full'
+           ,1231231231231
+           ,13.99
+           ,'J.K. Bowling'
+           ,'19990928'
+           ,'...'
+           ,'Fantasy Fiction'
+           ,null
+	   ,null
+	   )
+	   ,(
+	   'Catching Bread'
+           ,9998887776665
+           ,16.99
+           ,'J.D. Slanderer'
+           ,'19991003'
+           ,'...'
+           ,'Realistic Fiction'
+           ,null
+	   ,100
+	   )
+	   ,(
+	   'Starving Fun: Catching Burns'
+           ,5556667778889
+           ,14.99
+           ,'Suz Colon'
+           ,'19971003'
+           ,'...'
+           ,'Fiction'
+           ,568
+	   ,102
+	   )
+	   ,(
+	   'Insiders'
+           ,3334445556667
+           ,14.99
+           ,'Sea Himaton'
+           ,'19991006'
+           ,'...'
+           ,'Drama Fiction'
+           ,null
+	   )
+	   ,(
+	   'The Journey'
+           ,1112223334445
+           ,12.99
+           ,'Bart Simpon'
+           ,'19981008'
+           ,'...'
+           ,'Epic'
+           ,570
+	   ,101
+	   );
+
+INSERT INTO Review
+           (reviewID
+           ,revDate
+           ,rating
+           ,revDescription
+           ,isbn
+           ,custID)
+     VALUES
+          (
+	   89
+           ,'20240928'
+           ,3.5
+           ,'...'
+           ,1231231231231
+           ,52
+	   )
+	   ,(
+	   78
+           ,'20241003'
+           ,4.0
+           ,'...'
+           ,1112223334445
+           ,53
+	   )
+	   ,(
+	   65
+           ,'20241003'
+           ,5.0
+           ,'...'
+           ,1112223334445
+           ,52
+	   )
+	   ,(
+	   45
+           ,'20241006'
+           ,5.0
+           ,'...'
+           ,3334445556667
+           ,53
+	   )
+	   ,(
+	   34
+           ,'20241008'
+           ,4.5
+           ,'...'
+           ,1112223334445
+           ,56
+	   );
+
+INSERT INTO Wishlist
+           (custID
+           ,isbn)
+     VALUES
+           (
+	   52
+           ,9998887776665
+	   )
+	   ,(
+	   52
+	   ,1112223334445
+	   )
+	   ,(
+	   54
+	   ,5556667778889
+	   )
+	   ,(
+	   54
+	   ,9998887776665
+	   )
+	   ,(
+	   54
+	   ,3334445556667
+	   );
+
+
+INSERT INTO Employee
+           (employeeID
+           ,phoneNumber
+           ,email
+           ,position
+           ,empName
+           ,storeID)
+     VALUES
+           (
+	   100
+           ,'13334445555'
+           ,'johng@company.com'
+           ,'Manager'
+           ,'John G.'
+           ,1
+	   )
+	   ,(
+	   101
+           ,'13334446666'
+           ,'georgej@company.com'
+           ,'Support'
+           ,'George J.'
+           ,1
+	   )
+	   ,(
+	   102
+           ,'13334447777'
+           ,'juliap@company.com'
+           ,'Sales'
+           ,'Julia P.'
+           ,1
+	   )
+	   ,(
+	   103
+           ,'13334448888'
+           ,'penelopej@company.com'
+           ,'Manager'
+           ,'Penelope J.'
+           ,2
+	   )
+	   ,(
+	   104
+           ,'13334449999'
+           ,'steved@company.com'
+           ,'Support'
+           ,'Steve D.'
+           ,2
+	   );
+
+INSERT INTO BookOrder
+           (orderID
+           ,orderDate
+           ,total
+           ,orderStatus
+           ,employeeID
+           ,custID)
+     VALUES
+           (
+	   500
+           ,'20240902'
+           ,50.99
+           ,'Delivered'
+           ,102
+           ,52
+	   )
+	   ,(
+	   501
+           ,'20240905'
+           ,25.99
+           ,'Picked-up'
+           ,102
+           ,53
+	   )
+	   ,(
+	   502
+           ,'20240906'
+           ,15.99
+           ,'Delivered'
+           ,104
+           ,52
+	   )
+	   ,(
+	   503
+           ,'20240909'
+           ,72.99
+           ,'Picked-up'
+           ,101
+           ,53
+	   )
+	   ,(
+	   504
+           ,'20240909'
+           ,89.99
+           ,'Out-for-delivery'
+           ,101
+           ,56
+	   );
+
+INSERT INTO OrderItem
+           (itemNo
+           ,orderID
+           ,quantitySold
+           ,isbn)
+     VALUES
+           (
+	   1
+           ,500
+           ,1
+           ,1231231231231
+	   )
+	   ,(
+	   1
+           ,501
+           ,3
+           ,1112223334445
+	   )
+	   ,(
+	   1
+           ,504
+           ,1
+           ,1231231231231
+	   )
+	   ,(
+	   2
+           ,504
+           ,1
+           ,3334445556667
+	   )
+	   ,(
+	   3
+           ,504
+           ,1
+           ,1112223334445
+	   );
+
+INSERT INTO Rental
+           (rentalID
+           ,returnDate
+           ,rentalDate
+           ,cost
+           ,isbn
+           ,custID)
+     VALUES
+           (
+	   23
+           ,'20240928'
+           ,'20240902'
+           ,50.99
+           ,1231231231231
+           ,52
+	   )
+	   ,(
+	   24
+           ,'20241003'
+           ,'20240905'
+           ,25.99
+           ,3334445556667
+           ,56
+	   )
+	   ,(
+	   25
+           ,'20241003'
+           ,'20240905'
+           ,15.99
+           ,1112223334445
+           ,56
+	   )
+	   ,(
+	   26
+           ,'20241006'
+           ,'20240909'
+           ,72.99
+           ,3334445556667
+           ,55
+	   )
+	   ,(
+	   27
+           ,'20241006'
+           ,'20240909'
+           ,89.99
+           ,1112223334445
+           ,56
+	   );
+
+INSERT INTO BookSeries
+           (seriesID
+           ,series)
+     VALUES
+           (
+	   100
+	   ,'Harry Man'
+	   )
+	   ,(
+	   101
+	   ,'Ancient Greek'
+	   )
+	   ,(
+	   102
+	   ,'Starving Fun'
+	   );
+
+INSERT INTO Employee
+           (employeeID
+           ,phoneNumber
+           ,email
+           ,position
+           ,empName
+           ,storeID)
+     VALUES
+           (
+	   105
+           ,'13334450000'
+           ,'aliceb@company.com'
+           ,'Sales'
+           ,'Alice B.'
+           ,3
+           )
+           ,(
+           106
+           ,'13334451111'
+           ,'michaelt@company.com'
+           ,'Manager'
+           ,'Michael T.'
+           ,3
+           )
+           ,(
+           107
+           ,'13334452222'
+           ,'sarahl@company.com'
+           ,'Support'
+           ,'Sarah L.'
+           ,3
+           )
+		   ,(
+           108
+           ,'13334453333'
+           ,'kevinc@company.com'
+           ,'Manager'
+           ,'Kevin C.'
+           ,4
+           )
+           ,(
+           109
+           ,'13334454444'
+           ,'emilyr@company.com'
+           ,'Support'
+           ,'Emily R.'
+           ,4
+           )
+           ,(
+           110
+           ,'13334455555'
+           ,'bradb@company.com'
+           ,'Manager'
+           ,'Brad B.'
+           ,5
+           )
+           ,(
+           111
+           ,'13334456666'
+           ,'clairew@company.com'
+           ,'Support'
+           ,'Claire W.'
+           ,5
+           );
+
+INSERT INTO Book
+           (title
+           ,isbn
+           ,price
+           ,author
+           ,releaseDate
+           ,bookDescription
+           ,genre
+           ,saleID
+	   ,seriesID)
+     VALUES
+           (
+           'The Last Knight'
+           ,1234567890123
+           ,18.99
+           ,'George R. Railman'
+           ,'20010917'
+           ,'...'
+           ,'Fantasy Fiction'
+           ,null
+	   ,null
+           )
+           ,(
+           'Shadow Whisper'
+           ,9876543210123
+           ,15.99
+           ,'Claire Leaming'
+           ,'20030612'
+           ,'...'
+           ,'Mystery Fiction'
+           ,null
+	   ,null
+           )
+           ,(
+           'Hearts at War'
+           ,4567890123456
+           ,13.49
+           ,'Diana Roberts'
+           ,'20050122'
+           ,'...'
+           ,'Historical Fiction'
+           ,571
+	   ,null
+           )
+           ,(
+           'Winds of Change'
+           ,7894561237890
+           ,19.99
+           ,'Michael Fort'
+           ,'20110505'
+           ,'...'
+           ,'Adventure Fiction'
+           ,null
+	   ,null
+           );
+
+INSERT INTO Customer VALUES (57 ,'Joe R.' ,'470 E Lockwood Ave' ,'15554443333' ,'joerobinson123@gmail.com');
+
+INSERT INTO BookOrder
+           (orderID
+           ,orderDate
+           ,total
+           ,orderStatus
+           ,employeeID
+           ,custID)
+     VALUES
+           (505
+           ,'20241001'
+           ,(SELECT price FROM Book WHERE title = 'Shadow Whisper')
+           ,'Out-for-delivery'
+           ,102
+           ,57);
+
+INSERT INTO OrderItem
+           (itemNo
+           ,orderID
+           ,quantitySold
+           ,isbn)
+     VALUES
+           (4
+           ,505
+           ,1
+           ,(SELECT isbn FROM Book WHERE title = 'Shadow Whisper'));
+
+INSERT INTO Sale
+           (typeOfSale
+           ,amount
+           ,startDate
+           ,endDate
+           ,saleID)
+     VALUES
+           ('Discount'
+           ,25
+           ,GETDATE()
+           ,'20241010'
+           ,572);
+
+INSERT INTO Review
+           (reviewID
+           ,revDate
+           ,rating
+           ,revDescription
+           ,isbn
+           ,custID)
+     VALUES
+           (35
+           ,GETDATE()
+           ,4
+           ,'its a good read!'
+           ,(SELECT isbn FROM Book WHERE title = 'Shadow Whisper')
+           ,(SELECT custID FROM Customer WHERE custName = 'Joe R.'));
+
+INSERT INTO Store
+           (storeID
+           ,storeLocation)
+     VALUES
+           (6 , 'St. Louis');
+
+INSERT INTO Employee
+           (employeeID
+           ,phoneNumber
+           ,email
+           ,position
+           ,empName
+           ,storeID)
+     VALUES
+           (112
+           ,'13334457777'
+           ,'robj@company.com'
+           ,'Manager'
+           ,'Rob J.'
+           ,(SELECT storeID FROM Store WHERE storeLocation = 'St. Louis'));
+
+INSERT INTO Wishlist
+           (custID
+           ,isbn)
+     VALUES
+           ((SELECT custID FROM Customer WHERE custName = 'Joe R.')
+           ,(SELECT TOP(1) b.isbn FROM Book AS b, BookSeries AS s WHERE b.seriesID = s.seriesID AND s.series = 'Ancient Greek'));
+
+INSERT INTO Wishlist
+           (custID
+           ,isbn)
+     SELECT c.custID, b.isbn 
+	 FROM Customer AS c, Book AS b, Sale AS s 
+	 WHERE c.custName = 'Bea L.' AND 
+	 b.saleID = s.saleID AND
+	 s.typeOfSale = 'Discount' AND 
+	 s.amount = (SELECT MAX(amount) FROM Sale);
+
+INSERT INTO Book
+           (title
+           ,isbn
+           ,price
+           ,author
+           ,releaseDate
+           ,bookDescription
+           ,genre
+           ,saleID
+           ,seriesID)
+     VALUES
+           ('The Pluses of Being a Floorfungus'
+           ,5555555556667
+           ,13.99
+           ,'Steve Shhboosky'
+           ,'19980508'
+           ,'...'
+           ,'Young Adult'
+           ,(SELECT TOP(1) saleID FROM Sale WHERE amount = 0.25)
+           ,null);
+
+INSERT INTO Rental
+           (rentalID
+           ,returnDate
+           ,rentalDate
+           ,cost
+           ,isbn
+           ,custID)
+     VALUES
+           (28
+           ,'20241101'
+           ,GETDATE()
+           ,(SELECT b.price * (1 - s.amount) FROM Book AS b, Sale AS s 
+		   WHERE b.title = 'The Pluses of Being a Floorfungus' AND b.saleID = s.saleID)
+           ,(SELECT isbn FROM Book WHERE title = 'The Pluses of Being a Floorfungus')
+           ,(SELECT custID FROM Customer WHERE custName = 'Joe R.'));
+
+
+//UPDATES
+
+UPDATE Book
+SET price = 12.99
+WHERE title = 'Insiders';
+
+UPDATE Book
+SET saleID = 568
+WHERE genre = 'Fantasy Fiction';
+
+UPDATE Book
+SET genre = 'Coming-of-age'
+WHERE genre = 'Young Adult';
+
+UPDATE BookOrder
+SET orderStatus = 'Delivered'
+WHERE orderID = 504;
+
+UPDATE BookOrder
+SET employeeID = (SELECT employeeID FROM Employee 
+WHERE empName = 'Steve D.')
+WHERE employeeID = (SELECT employeeID FROM Employee 
+WHERE empName = 'George J.');
+
+UPDATE Inventory
+SET stock = stock + 50
+WHERE isbn = (SELECT isbn FROM Book WHERE title = 'The Journey') AND
+  storeID = (SELECT storeID FROM Store WHERE storeLocation = 'Webster');
+
+UPDATE Sale
+SET amount = amount + 0.10
+WHERE typeOfSale = 'Discount';
+
+UPDATE Sale
+SET endDate = DATEADD(month, 1, endDate);
+
+UPDATE Rental
+SET cost = cost - (cost * 0.1)
+WHERE rentalDate = '2024-09-09';
+
+UPDATE Employee
+SET storeID = (SELECT storeID FROM Store WHERE storeLocation = 'St. Louis')
+WHERE empName = 'Sarah L.';
+
+UPDATE Store
+SET storeLocation = 'Chesterfield'
+WHERE storeLocation = 'ChesterField';
+
+UPDATE Review
+SET rating = 4.0
+WHERE custID = (SELECT custID FROM Customer WHERE custName = 'David Z.') AND
+ isbn = (SELECT isbn FROM Book WHERE title = 'The Journey');
+
+UPDATE Customer
+SET custAddress = '500 Address Way'
+WHERE custName = 'Bob L.';
+
+UPDATE Book
+SET saleID = 571
+WHERE seriesID = (SELECT seriesID FROM BookSeries WHERE series = 'Harry Man');
+
+UPDATE BookOrder
+SET orderStatus = 'Returned'
+WHERE orderID = 501;
+
+UPDATE BookOrder
+SET total = 0
+WHERE orderStatus = 'Returned';
+
+UPDATE Employee
+SET empName = 'Penelope B.'
+WHERE empName = 'Penelope J.';
+
+UPDATE Employee
+SET email = 'penelopeb@company.com'
+WHERE empName = 'Penelope B.';
+
+UPDATE Rental
+SET cost = cost + (cost * 0.25)
+WHERE returnDate < GETDATE();
+
+UPDATE Employee
+SET position = 'Sales'
+WHERE empName = 'Emily R.';
+
+//DELETES
+
+DELETE FROM Wishlist
+WHERE custID = (SELECT custID FROM Customer WHERE custName = 'David Z.');
+
+DELETE FROM Employee
+WHERE empName = 'Claire W.';
+
+UPDATE Book
+SET saleID = null
+WHERE title = 'The Journey';
+
+DELETE FROM Sale
+WHERE saleID = 570;
+
+DELETE FROM OrderItem
+WHERE orderID = 504 AND
+  isbn = (SELECT isbn FROM Book WHERE title = 'The Journey');
+
+DELETE FROM Inventory
+WHERE isbn = (SELECT isbn FROM Book WHERE title = 'The Journey') AND
+  storeID = (SELECT storeID FROM Store WHERE storeLocation = 'Webster');

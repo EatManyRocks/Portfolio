@@ -1,0 +1,106 @@
+//#1
+
+UPDATE Courses
+SET credits = 4
+WHERE courseid = (SELECT courseid FROM Enrollment WHERE semester = 'Fall 2023');
+
+//#2
+
+DELETE FROM Enrollment
+WHERE courseid = (SELECT courseid FROM Courses WHERE coursename = 'Database Systems');
+
+//#3
+
+UPDATE Professor
+SET professorname = 'Dr. Emily Roberts'
+WHERE professorid = 'P3';
+
+//#4
+
+UPDATE Students
+SET major = 'Applied Mathematics'
+WHERE major = 'Mathematics';
+
+//#5
+
+DELETE FROM Professor p
+WHERE NOT EXISTS
+	(SELECT *
+	 FROM Enrollment e
+	 WHERE p.professorid = e.professorid);
+
+//#6 
+
+UPDATE Enrollment
+SET professorid = 'P5'
+WHERE courseid = 1002;
+
+//#7
+
+DELETE FROM Enrollment
+WHERE grade = 'F' AND
+      courseid = (SELECT courseid FROM Courses WHERE coursename = 'Calculus I');
+
+//#8
+
+UPDATE Enrollment
+SET semester = 'Fall 2023'
+WHERE semester = 'Spring 2024';
+
+//#9
+
+UPDATE Professor
+SET email = 'john.doe@example.com'
+WHERE professorid = 'P6';
+
+//#10
+
+DELETE FROM Students s
+WHERE NOT EXISTS
+	(SELECT *
+	 FROM Enrollment e
+	 WHERE s.studentid = e.studentid);
+
+//#11
+
+UPDATE Courses
+SET department = 'Software Engineering'
+WHERE department = 'Computer Science';
+
+//#12
+
+DELETE FROM Students
+WHERE studentid IN (SELECT e.studentid FROM Courses c, Enrollment e
+		   WHERE c.courseid = e.courseid
+		   GROUP BY e.studentid
+		   HAVING SUM(c.credits) < 9);
+
+//#13 
+
+UPDATE Enrollment
+SET courseid = 3002
+WHERE courseid = (SELECT courseid FROM Courses WHERE coursename = 'Calculus I');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

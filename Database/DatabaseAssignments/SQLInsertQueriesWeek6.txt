@@ -1,0 +1,420 @@
+// Checkpoint 1
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Employee]
+           ([employeeID]
+           ,[phoneNumber]
+           ,[email]
+           ,[position]
+           ,[empName]
+           ,[storeLocation])
+     VALUES
+           (
+		   105
+           ,'13334450000'
+           ,'aliceb@company.com'
+           ,'Sales'
+           ,'Alice B.'
+           ,'Eureka'
+           )
+           ,(
+           106
+           ,'13334451111'
+           ,'michaelt@company.com'
+           ,'Manager'
+           ,'Michael T.'
+           ,'Eureka'
+           )
+           ,(
+           107
+           ,'13334452222'
+           ,'sarahl@company.com'
+           ,'Support'
+           ,'Sarah L.'
+           ,'Eureka'
+           )
+		   ,(
+           108
+           ,'13334453333'
+           ,'kevinc@company.com'
+           ,'Manager'
+           ,'Kevin C.'
+           ,'Pevely'
+           )
+           ,(
+           109
+           ,'13334454444'
+           ,'emilyr@company.com'
+           ,'Support'
+           ,'Emily R.'
+           ,'Pevely'
+           )
+           ,(
+           110
+           ,'13334455555'
+           ,'bradb@company.com'
+           ,'Manager'
+           ,'Brad B.'
+           ,'Oakville'
+           )
+           ,(
+           111
+           ,'13334456666'
+           ,'clairew@company.com'
+           ,'Support'
+           ,'Claire W.'
+           ,'Oakville'
+           )
+
+GO
+
+//these inserts show that all locations must have someone working there and that employees work at one location
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Book]
+           ([title]
+           ,[isbn]
+           ,[price]
+           ,[author]
+           ,[releaseDate]
+           ,[bookDescription]
+           ,[genre]
+           ,[stock]
+           ,[numberSold]
+           ,[storeLocation]
+           ,[saleID]
+		   ,[seriesID])
+     VALUES
+           (
+           'The Last Knight'
+           ,1234567890123
+           ,18.99
+           ,'George R. Railman'
+           ,'20010917'
+           ,'...'
+           ,'Fantasy Fiction'
+           ,50
+           ,320
+           ,'Oakville'
+           ,null
+		   ,null
+           )
+           ,(
+           'Shadow Whisper'
+           ,9876543210123
+           ,15.99
+           ,'Claire Leaming'
+           ,'20030612'
+           ,'...'
+           ,'Mystery Fiction'
+           ,40
+           ,150
+           ,'Chesterfield'
+           ,null
+		   ,null
+           )
+           ,(
+           'Hearts at War'
+           ,4567890123456
+           ,13.49
+           ,'Diana Roberts'
+           ,'20050122'
+           ,'...'
+           ,'Historical Fiction'
+           ,25
+           ,85
+           ,'Oakville'
+           ,571
+		   ,null
+           )
+           ,(
+           'Winds of Change'
+           ,7894561237890
+           ,19.99
+           ,'Michael Fort'
+           ,'20110505'
+           ,'...'
+           ,'Adventure Fiction'
+           ,60
+           ,410
+           ,'Webster'
+           ,null
+		   ,null
+           )
+GO
+
+//added more books to show that some orders and other tables may not have these books, also realized that having store location included makes no sense. I will instead make a table specifying what stores have what books, how many, and how many have been sold.
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Store]
+           ([storeID]
+           ,[storeLocation])
+     VALUES
+           (
+		   1
+          		   ,'Webster'
+		   )
+		   ,(
+		   2
+		   ,'ChesterField'
+		   )
+		   ,(
+		   3
+		   ,'Eureka'
+		   )
+		   ,(
+		   4
+		   ,'Pevely'
+		   )
+		   ,(
+		   5
+		   ,'Oakville'
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Inventory]
+           ([storeID]
+           ,[isbn]
+           ,[stock]
+           ,[numberSold])
+     VALUES
+           (1, 1112223334445, 500, 60),
+           (1, 1231231231231, 620, 80),
+           (1, 1234567890123, 475, 55),
+           (1, 3334445556667, 540, 63),
+           (2, 4567890123456, 600, 85),
+           (2, 5556667778889, 590, 77),
+           (2, 7894561237890, 530, 50),
+           (3, 9876543210123, 605, 82),
+           (3, 9998887776665, 460, 45),
+           (3, 1112223334445, 570, 70),
+           (4, 1231231231231, 480, 52),
+           (4, 1234567890123, 625, 88),
+           (5, 3334445556667, 515, 60),
+           (5, 4567890123456, 655, 91),
+           (5, 5556667778889, 490, 58)
+GO
+
+//***************************************************
+
+// Checkpoint 2
+
+//***************************************************
+
+INSERT INTO [dbo].[Customer]
+           ([custID]
+           ,[custName]
+           ,[custAddress]
+           ,[phoneNumber]
+           ,[email])
+     VALUES
+           (57 ,'Joe R.' ,'470 E Lockwood Ave' ,'15554443333' ,'joerobinson123@gmail.com')
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[BookOrder]
+           ([orderID]
+           ,[orderDate]
+           ,[total]
+           ,[orderStatus]
+           ,[employeeID]
+           ,[custID])
+     VALUES
+           (505
+           ,'20241001'
+           ,(SELECT price FROM Book WHERE title = 'Shadow Whisper')
+           ,'Out-for-delivery'
+           ,102
+           ,57)
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[OrderItem]
+           ([itemNo]
+           ,[orderID]
+           ,[quantitySold]
+           ,[isbn])
+     VALUES
+           (4
+           ,505
+           ,1
+           ,(SELECT isbn FROM Book WHERE title = 'Shadow Whisper'))
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Sale]
+           ([typeOfSale]
+           ,[amount]
+           ,[startDate]
+           ,[endDate]
+           ,[saleID])
+     VALUES
+           ('Discount'
+           ,25
+           ,GETDATE()
+           ,'20241010'
+           ,572)
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Review]
+           ([reviewID]
+           ,[revDate]
+           ,[rating]
+           ,[revDescription]
+           ,[isbn]
+           ,[custID])
+     VALUES
+           (35
+           ,GETDATE()
+           ,4
+           ,'its a good read!'
+           ,(SELECT isbn FROM Book WHERE title = 'Shadow Whisper')
+           ,(SELECT custID FROM Customer WHERE custName = 'Joe R.'))
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Store]
+           ([storeID]
+           ,[storeLocation])
+     VALUES
+           (6 , 'St. Louis')
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Employee]
+           ([employeeID]
+           ,[phoneNumber]
+           ,[email]
+           ,[position]
+           ,[empName]
+           ,[storeID])
+     VALUES
+           (112
+           ,'13334457777'
+           ,'robj@company.com'
+           ,'Manager'
+           ,'Rob J.'
+           ,(SELECT storeID FROM Store WHERE storeLocation = 'St. Louis'))
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Wishlist]
+           ([custID]
+           ,[isbn])
+     VALUES
+           ((SELECT custID FROM Customer WHERE custName = 'Joe R.')
+           ,(SELECT TOP(1) b.isbn FROM Book AS b, BookSeries AS s WHERE b.seriesID = s.seriesID AND s.series = 'Ancient Greek'))
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Wishlist]
+           ([custID]
+           ,[isbn])
+     SELECT c.custID, b.isbn 
+	 FROM Customer AS c, Book AS b, Sale AS s 
+	 WHERE c.custName = 'Bea L.' AND 
+	 b.saleID = s.saleID AND
+	 s.typeOfSale = 'Discount' AND 
+	 s.amount = (SELECT MAX(amount) FROM Sale);
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Book]
+           ([title]
+           ,[isbn]
+           ,[price]
+           ,[author]
+           ,[releaseDate]
+           ,[bookDescription]
+           ,[genre]
+           ,[saleID]
+           ,[seriesID])
+     VALUES
+           ('The Pluses of Being a Floorfungus'
+           ,5555555556667
+           ,13.99
+           ,'Steve Shhboosky'
+           ,'19980508'
+           ,'...'
+           ,'Young Adult'
+           ,(SELECT TOP(1) saleID FROM Sale WHERE amount = 0.25)
+           ,null)
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Rental]
+           ([rentalID]
+           ,[returnDate]
+           ,[rentalDate]
+           ,[cost]
+           ,[isbn]
+           ,[custID])
+     VALUES
+           (28
+           ,'20241101'
+           ,GETDATE()
+           ,(SELECT b.price * (1 - s.amount) FROM Book AS b, Sale AS s 
+		   WHERE b.title = 'The Pluses of Being a Floorfungus' AND b.saleID = s.saleID)
+           ,(SELECT isbn FROM Book WHERE title = 'The Pluses of Being a Floorfungus')
+           ,(SELECT custID FROM Customer WHERE custName = 'Joe R.'))
+GO
+
+//***************************************************

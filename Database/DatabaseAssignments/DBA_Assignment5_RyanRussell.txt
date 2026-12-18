@@ -1,0 +1,194 @@
+BEGIN
+  EXECUTE IMMEDIATE '
+  CREATE TABLE IF NOT EXISTS EMPLOYEE(
+  ID INT NOT NULL,
+  NAME VARCHAR (20) NOT NULL,
+  AGE INT NOT NULL,
+  ADDRESS CHAR (25),
+  SALARY DECIMAL (18, 2),
+  PRIMARY KEY (ID))';
+  EXECUTE IMMEDIATE 'INSERT INTO EMPLOYEE (ID, NAME, AGE, ADDRESS, SALARY) VALUES (1, ''John Doe'', 32, ''New York'', 2000.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO EMPLOYEE (ID, NAME, AGE, ADDRESS, SALARY) VALUES (2, ''Joe Doe'', 25, ''New Jersey'', 1500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO EMPLOYEE (ID, NAME, AGE, ADDRESS, SALARY) VALUES (3, ''Jane Doe'', 23, ''St. Louis'', 6500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO EMPLOYEE (ID, NAME, AGE, ADDRESS, SALARY) VALUES (4, ''Jenny Doe'', 27, ''Webster Groves'', 8500.00)';
+  EXECUTE IMMEDIATE 'INSERT INTO EMPLOYEE (ID, NAME, AGE, ADDRESS, SALARY) VALUES (5, ''Jack Doe'', 22, ''London'', 4500.00)';
+END;
+/
+
+DECLARE
+  --Variables
+  temp_id EMPLOYEE.ID%TYPE := 4;
+  employee_rec EMPLOYEE%ROWTYPE;
+  TYPE emp_array IS VARRAY(100) OF EMPLOYEE%ROWTYPE;
+  employees emp_array;
+  
+  CURSOR employee_by_id_cur IS
+    SELECT *
+    FROM EMPLOYEE
+    WHERE id = temp_id;
+  
+  record_not_found EXCEPTION;
+  
+  --Procedures and Functions
+  PROCEDURE update_salary
+  IS
+    perc_increase DECIMAL (3, 2) := 0.05;
+    CURSOR employee_update_salary_cur IS
+      SELECT *
+      FROM EMPLOYEE;
+    employee_salary_rec EMPLOYEE%ROWTYPE;
+    rows_updated NUMBER := 0;
+  BEGIN
+    OPEN employee_update_salary_cur;
+    
+    LOOP
+      FETCH employee_update_salary_cur INTO employee_salary_rec;
+      EXIT WHEN employee_update_salary_cur%NOTFOUND;
+      
+      UPDATE EMPLOYEE 
+      SET SALARY = employee_salary_rec.salary + (employee_salary_rec.salary * perc_increase)
+      WHERE ID = employee_salary_rec.id;
+      
+      dbms_output.put_line('------------------------------------');
+      dbms_output.put_line('Salary of '|| employee_salary_rec.salary ||' updated for ' || employee_salary_rec.name);
+      dbms_output.put_line('New salary: ' || TO_CHAR(employee_salary_rec.salary + (perc_increase * employee_salary_rec.salary), '99999.99'));
+      
+      rows_updated := rows_updated + 1;
+    END LOOP;
+    
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('Salaries updated by 5%. Rows affected: ' || rows_updated);
+    
+    CLOSE employee_update_salary_cur;
+    
+  EXCEPTION
+    WHEN OTHERS THEN
+      dbms_output.put_line('------------------------------------');
+      dbms_output.put_line('*Error while updating salary!*');
+  END;
+  
+  FUNCTION get_salary
+  RETURN emp_array
+  IS
+    emp_below_salary emp_array := emp_array();
+    emp_salary_rec EMPLOYEE%ROWTYPE;
+    
+    CURSOR employee_salary_below_cur IS
+      SELECT *
+      FROM EMPLOYEE
+      WHERE salary < 5000;
+  BEGIN
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('Employees with salary below 5000:');
+    
+    OPEN employee_salary_below_cur;
+    
+    LOOP
+      FETCH employee_salary_below_cur INTO emp_salary_rec;
+      EXIT WHEN employee_salary_below_cur%NOTFOUND;
+      
+      emp_below_salary.EXTEND;
+      emp_below_salary(emp_below_salary.LAST) := emp_salary_rec;
+    
+      dbms_output.put_line('------------------------------------');
+      dbms_output.put_line('Employee #' || emp_salary_rec.id);
+      dbms_output.put_line('Name: ' || emp_salary_rec.name);
+      dbms_output.put_line('Age: ' || emp_salary_rec.age);
+      dbms_output.put_line('Address: ' || emp_salary_rec.address);
+      dbms_output.put_line('Salary: ' || emp_salary_rec.salary);
+    END LOOP;
+    
+    CLOSE employee_salary_below_cur;
+    RETURN emp_below_salary;
+  
+  EXCEPTION
+    WHEN OTHERS THEN
+      dbms_output.put_line('*Error while searching for employees below salary!*');
+      RETURN NULL;
+  END;
+  
+  FUNCTION get_all_customer_info
+  RETURN emp_array
+  IS
+    CURSOR employee_all_cur IS
+      SELECT *
+      FROM EMPLOYEE;
+    emp_all_rec EMPLOYEE%ROWTYPE;
+    all_employees emp_array := emp_array();
+  BEGIN
+    OPEN employee_all_cur;
+    
+    LOOP
+      FETCH employee_all_cur INTO emp_all_rec;
+      EXIT WHEN employee_all_cur%NOTFOUND;
+      
+      all_employees.EXTEND;
+      all_employees(all_employees.LAST) := emp_all_rec;
+    END LOOP;
+    
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('Fetched all employee information!');
+    
+    CLOSE employee_all_cur;
+    RETURN all_employees;
+    
+  EXCEPTION
+    WHEN OTHERS THEN
+      dbms_output.put_line('*Error while retrieving all employee info!*');
+      RETURN NULL;
+  END;
+
+--*main*
+BEGIN
+  OPEN employee_by_id_cur;
+  FETCH employee_by_id_cur
+  INTO employee_rec;
+  
+  IF employee_by_id_cur%NOTFOUND THEN
+    RAISE record_not_found;
+  END IF;
+  
+  CLOSE employee_by_id_cur;
+  
+  dbms_output.put_line('------------------------------------');
+  dbms_output.put_line('Employee #' || employee_rec.id);
+  dbms_output.put_line('Name: ' || employee_rec.name);
+  dbms_output.put_line('Age: ' || employee_rec.age);
+  dbms_output.put_line('Address: ' || employee_rec.address);
+  dbms_output.put_line('Salary: ' || employee_rec.salary);
+  
+  update_salary();
+  employees := get_salary;
+  
+  dbms_output.put_line('------------------------------------');
+  dbms_output.put_line('Verifying array was returned properly:');
+  
+  FOR i IN 1..employees.COUNT LOOP
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('Employee #' || employees(i).id);
+    dbms_output.put_line('Name: ' || employees(i).name);
+    dbms_output.put_line('Age: ' || employees(i).age);
+    dbms_output.put_line('Address: ' || employees(i).address);
+    dbms_output.put_line('Salary: ' || employees(i).salary);
+  END LOOP;
+  
+  employees := get_all_customer_info;
+  
+  dbms_output.put_line('------------------------------------');
+  dbms_output.put_line('Displaying all information recieved from function:');
+  
+  FOR i IN 1..employees.COUNT LOOP
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('Employee #' || employees(i).id);
+    dbms_output.put_line('Name: ' || employees(i).name);
+    dbms_output.put_line('Age: ' || employees(i).age);
+    dbms_output.put_line('Address: ' || employees(i).address);
+    dbms_output.put_line('Salary: ' || employees(i).salary);
+  END LOOP;
+  
+EXCEPTION
+  WHEN record_not_found THEN
+    dbms_output.put_line('------------------------------------');
+    dbms_output.put_line('*No record found*');
+END;
+/

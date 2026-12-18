@@ -1,0 +1,158 @@
+CREATE TABLE RR_Book 
+(
+    ISBN VARCHAR(13) DEFAULT '0000000000000',
+    title VARCHAR(100) NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    price DECIMAL(6, 2) NOT NULL CHECK (price >= 0),
+    stock_quantity INT NOT NULL CHECK (stock_quantity >= 0), 
+    PRIMARY KEY (ISBN)
+);
+
+CREATE TABLE RR_Customer 
+(
+    customer_id INT DEFAULT 0,
+    name VARCHAR(100) NOT NULL,
+    address VARCHAR(200),
+    phone VARCHAR(15),
+    email VARCHAR(100) UNIQUE, 
+    PRIMARY KEY (customer_id)
+);
+
+CREATE TABLE RR_Employee 
+(
+    employee_id int DEFAULT 0,
+    name VARCHAR(100) NOT NULL,
+    position VARCHAR(50) NOT NULL,
+    contact_details VARCHAR(150), 
+    PRIMARY KEY (employee_id)
+);
+
+CREATE TABLE RR_Order 
+(
+    order_id VARCHAR(5) DEFAULT 0,
+    customer_id INT REFERENCES RR_Customer(customer_id)
+		    ON DELETE SET NULL,
+-- Delete set to null because we still would like to keep
+-- order data, and null would show the customer no longer exists.
+    employee_id INT REFERENCES RR_Employee(employee_id)
+		    ON DELETE SET NULL,
+-- Delete set to null and it would be the same reason here.
+-- Alternatively if possible, we could set it to another employee.
+-- Reason for not implementing an anonymous customer or employee is
+-- because it would already by clear if the value was null.
+    order_date DATE NOT NULL,
+    total_amount DECIMAL(8, 2) NOT NULL CHECK (total_amount >= 0), 
+    PRIMARY KEY (order_id)
+);
+
+CREATE TABLE RR_OrderItem 
+(
+    order_item_id VARCHAR(6) DEFAULT 0, 
+    order_id VARCHAR(5) REFERENCES RR_Order(order_id)
+			ON DELETE CASCADE,
+-- Delete cascade because if the order is gone then
+-- the items would be as well.
+    ISBN VARCHAR(13) REFERENCES RR_Book(ISBN),
+-- Delete restrict as there would be no reason to remove a book
+-- that is providing information to orders.
+    quantity INT NOT NULL CHECK (quantity >= 0), 
+    PRIMARY KEY (order_item_id)
+);
+
+
+CREATE SEQUENCE seq_customer_id
+START WITH 100
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_employee_id
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_order_num
+START WITH 1
+INCREMENT BY 1;
+
+CREATE SEQUENCE seq_order_item_num
+START WITH 1
+INCREMENT BY 1;
+
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780131103627', 'The C Programming Language', 'Brian Kernighan', 40.50, 100); 
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780132350884', 'Clean Code', 'Robert Martin', 30.99, 75);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9781491950357', 'Designing Data-Intensive Applications', 'Martin Kleppmann', 55.99, 50);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780262033848', 'Introduction to Algorithms', 'Thomas H. Cormen', 85.00, 25);
+INSERT INTO RR_Book (ISBN, title, author, price, stock_quantity) VALUES
+('9780131101630', 'The Art of Computer Programming', 'Donald Knuth', 90.00, 10);
+
+
+INSERT INTO RR_Customer ( customer_id, name, address, phone, email) VALUES
+(NEXT VALUE FOR seq_customer_id, 'John Doe', '123 Elm St, Springfield', '555-1234', 'johndoe@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(NEXT VALUE FOR seq_customer_id, 'Jane Smith', '456 Maple Ave, Springfield', '555-5678', 'janesmith@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(NEXT VALUE FOR seq_customer_id, 'Bob Johnson', '789 Oak Blvd, Springfield', '555-8765', 'bobjohnson@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(NEXT VALUE FOR seq_customer_id, 'Alice Davis', '321 Pine Ln, Springfield', '555-4321', 'alicedavis@example.com');
+INSERT INTO RR_Customer (customer_id, name, address, phone, email) VALUES
+(NEXT VALUE FOR seq_customer_id, 'Charlie Brown', '654 Cedar Ct, Springfield', '555-9876', 'charliebrown@example.com');
+
+
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(NEXT VALUE FOR seq_employee_id, 'Emily Stone', 'Manager', 'emily.stone@bookstore.com'); 
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(NEXT VALUE FOR seq_employee_id, 'David Miller', 'Cashier', 'david.miller@bookstore.com');
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(NEXT VALUE FOR seq_employee_id, 'Sophia Harris', 'Sales Associate', 'sophia.harris@bookstore.com'); 
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(NEXT VALUE FOR seq_employee_id, 'Lucas Wright', 'Stock Clerk', 'lucas.wright@bookstore.com'); 
+INSERT INTO RR_Employee (employee_id, name, position, contact_details) VALUES
+(NEXT VALUE FOR seq_employee_id, 'Grace Lee', 'Assistant Manager', 'grace.lee@bookstore.com');
+
+
+-- These did not work as the functions do not work on sql server and only exist in oracle
+--
+--INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+--(CONCAT('o', TO_CHAR(NEXT VALUE FOR seq_order_num)), 102, 1, TO_DATE('2024-09-25', 'YYYY-MM-DD'), TO_NUMBER(120.50)); 
+--INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+--(CONCAT('o', TO_CHAR(NEXT VALUE FOR seq_order_num)), 102, 2, TO_DATE('2024-09-26', 'YYYY-MM-DD'), TO_NUMBER(45.99)); 
+--INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+--(CONCAT('o', TO_CHAR(NEXT VALUE FOR seq_order_num)), 103, 3, TO_DATE('2024-09-27', 'YYYY-MM-DD'), TO_NUMBER(99.99)); 
+--INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+--(CONCAT('o', TO_CHAR(NEXT VALUE FOR seq_order_num)), 101, 1, TO_DATE('2024-09-28', 'yyyy-MM-dd'), TO_NUMBER(85.00)); 
+--INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+--(CONCAT('o', TO_CHAR(NEXT VALUE FOR seq_order_num)), 105, 4, TO_DATE('2024-09-29', 'yyyy-MM-dd'), TO_NUMBER(30.99));
+
+-- These are the actual inserts I used for sql server
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+(CONCAT('o', NEXT VALUE FOR seq_order_num), 102, 1, CONVERT(DATE, '2024-09-25'), CONVERT(DECIMAL(8, 2), 120.50));
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+(CONCAT('o', NEXT VALUE FOR seq_order_num), 102, 2, CONVERT(DATE, '2024-09-26'), CONVERT(DECIMAL(8, 2), 45.99)); 
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+(CONCAT('o', NEXT VALUE FOR seq_order_num), 103, 3, CONVERT(DATE, '2024-09-27'), CONVERT(DECIMAL(8, 2), 99.99)); 
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+(CONCAT('o', NEXT VALUE FOR seq_order_num), 101, 1, CONVERT(DATE, '2024-09-28'), CONVERT(DECIMAL(8, 2), 85.00)); 
+INSERT INTO RR_Order (order_id, customer_id, employee_id, order_date, total_amount) VALUES
+(CONCAT('o', NEXT VALUE FOR seq_order_num), 104, 4, CONVERT(DATE, '2024-09-29'), CONVERT(DECIMAL(8, 2), 30.99));
+
+-- Same issue here with to_char not existing in sql server, so it is not used as CONCAT converts to varchar anyway
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o1', '9780131103627', 1); 
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o1', '9780132350884', 2);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o2', '9780132350884', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o3', '9781491950357', 1);
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o4', '9780262033848', 1); 
+INSERT INTO RR_OrderItem (order_item_id, order_id, ISBN, quantity) VALUES
+(CONCAT('oi', NEXT VALUE FOR seq_order_item_num), 'o6', '9780131101630', 1);
+
+
+CREATE INDEX book_title_index ON RR_Book(title);
+CREATE INDEX customer_name_index ON RR_Customer(name);
+CREATE INDEX employee_name_index ON RR_Employee(name);
+

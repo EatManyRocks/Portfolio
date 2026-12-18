@@ -1,0 +1,529 @@
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Sale]
+           ([typeOfSale]
+           ,[amount]
+           ,[startDate]
+           ,[endDate]
+           ,[saleID])
+     VALUES
+           (
+		   'BOGO'
+           ,3
+           ,GETDATE()
+           ,'20241024'
+           ,567
+		   )
+		   ,(
+		   'BOGO'
+		   ,2
+		   ,GETDATE()
+		   ,'20241024'
+		   ,568
+		   )
+		   ,(
+		   'Discount'
+		   ,30
+		   ,GETDATE()
+		   ,'20241024'
+		   ,569
+		   )
+		   ,(
+		   'Discount'
+		   ,50
+		   ,GETDATE()
+		   ,'20241024'
+		   ,570
+		   )
+		   ,(
+		   'BOGO'
+		   ,2
+		   ,'20241124'
+		   ,'20241224'
+		   ,571
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Customer]
+           ([custID]
+           ,[custName]
+           ,[custAddress]
+           ,[phoneNumber]
+           ,[email])
+     VALUES
+           (52
+           ,'David. Z'
+           ,'132 House Ln.'
+           ,'13332125555'
+           ,'dz132@gmail.com'
+		   )
+		   ,(
+		   53
+           ,'Bob L.'
+           ,'64 Apartment'
+           ,'13332126666'
+           ,'bl64@gmail.com'
+		   )
+		   ,(
+		   54
+           ,'Tod R.'
+           ,'324 Living Rd.'
+           ,'13332127777'
+           ,'tr324@gmail.com'
+		   )
+		   ,(
+		   55
+           ,'Sue P.'
+           ,'78 Place St.'
+           ,'13332128888'
+           ,'sp78@gmail.com'
+		   )
+		   ,(
+		   56
+           ,'Bea L.'
+           ,'900 Home Rd.'
+           ,'13332129999'
+           ,'bl900@gmail.com'
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Wishlist]
+           ([custID]
+           ,[bookCount])
+     VALUES
+           (
+		   52
+           ,0
+		   )
+		   ,(
+		   53
+           ,1
+		   )
+		   ,(
+		   54
+           ,5
+		   )
+		   ,(
+		   55
+           ,8
+		   )
+		   ,(
+		   56
+           ,0
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Inventory]
+           ([storeLocation]
+           ,[stock])
+     VALUES
+           (
+		   'Webster'
+           ,567
+		   )
+		   ,(
+		   'ChesterField'
+           ,456
+		   )
+		   ,(
+		   'Eureka'
+           ,723
+		   )
+		   ,(
+		   'Pevely'
+           ,213
+		   )
+		   ,(
+		   'Oakville'
+           ,412
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Book]
+           ([title]
+           ,[isbn]
+           ,[price]
+           ,[author]
+           ,[releaseDate]
+           ,[bookDescription]
+           ,[genre]
+           ,[stock]
+           ,[numberSold]
+           ,[storeLocation]
+           ,[saleID])
+     VALUES
+           (
+		   'Harry Man: Living Full'
+           ,1231231231231
+           ,13.99
+           ,'J.K. Bowling'
+           ,'19990928'
+           ,'...'
+           ,'Fantasy Fiction'
+           ,45
+           ,344
+           ,'Webster'
+           ,null
+		   )
+		   ,(
+		   'Catching Bread'
+           ,9998887776665
+           ,16.99
+           ,'J.D. Slanderer'
+           ,'19991003'
+           ,'...'
+           ,'Realistic Fiction'
+           ,65
+           ,222
+           ,'Webster'
+           ,null
+		   )
+		   ,(
+		   'Starving Fun: Catching Burns'
+           ,5556667778889
+           ,14.99
+           ,'Suz Colon'
+           ,'19971003'
+           ,'...'
+           ,'Fiction'
+           ,32
+           ,43
+           ,'Webster'
+           ,568
+		   )
+		   ,(
+		   'Insiders'
+           ,3334445556667
+           ,14.99
+           ,'Sea Himaton'
+           ,'19991006'
+           ,'...'
+           ,'Drama Fiction'
+           ,45
+           ,788
+           ,'Chesterfield'
+           ,null
+		   )
+		   ,(
+		   'The Journey'
+           ,1112223334445
+           ,12.99
+           ,'Bart Simpon'
+           ,'19981008'
+           ,'...'
+           ,'Epic'
+           ,12
+           ,111
+           ,'Chesterfield'
+           ,570
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Review]
+           ([reviewID]
+           ,[revDate]
+           ,[rating]
+           ,[revDescription]
+           ,[isbn]
+           ,[custID])
+     VALUES
+          (
+		   89
+           ,'20240928'
+           ,3.5
+           ,'...'
+           ,1231231231231
+           ,52
+		   )
+		   ,(
+		   78
+           ,'20241003'
+           ,4.0
+           ,'...'
+           ,1112223334445
+           ,53
+		   )
+		   ,(
+		   65
+           ,'20241003'
+           ,5.0
+           ,'...'
+           ,1112223334445
+           ,52
+		   )
+		   ,(
+		   45
+           ,'20241006'
+           ,5.0
+           ,'...'
+           ,3334445556667
+           ,53
+		   )
+		   ,(
+		   34
+           ,'20241008'
+           ,4.5
+           ,'...'
+           ,1112223334445
+           ,56
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Employee]
+           ([employeeID]
+           ,[phoneNumber]
+           ,[email]
+           ,[position]
+           ,[empName]
+           ,[storeLocation])
+     VALUES
+           (
+		   100
+           ,'13334445555'
+           ,'johng@company.com'
+           ,'Manager'
+           ,'John G.'
+           ,'Webster'
+		   )
+		   ,(
+		   101
+           ,'13334446666'
+           ,'georgej@company.com'
+           ,'Support'
+           ,'George J.'
+           ,'Webster'
+		   )
+		   ,(
+		   102
+           ,'13334447777'
+           ,'juliap@company.com'
+           ,'Sales'
+           ,'Julia P.'
+           ,'Webster'
+		   )
+		   ,(
+		   103
+           ,'13334448888'
+           ,'penelopej@company.com'
+           ,'Manager'
+           ,'Penelope J.'
+           ,'Chesterfield'
+		   )
+		   ,(
+		   104
+           ,'13334449999'
+           ,'steved@company.com'
+           ,'Support'
+           ,'Steve D.'
+           ,'Chesterfield'
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[BookOrder]
+           ([orderID]
+           ,[orderDate]
+           ,[total]
+           ,[orderStatus]
+           ,[employeeID]
+           ,[custID])
+     VALUES
+           (
+		   500
+           ,'20240902'
+           ,50.99
+           ,'Delivered'
+           ,102
+           ,52
+		   )
+		   ,(
+		   501
+           ,'20240905'
+           ,25.99
+           ,'Picked-up'
+           ,102
+           ,53
+		   )
+		   ,(
+		   502
+           ,'20240906'
+           ,15.99
+           ,'Delivered'
+           ,104
+           ,52
+		   )
+		   ,(
+		   503
+           ,'20240909'
+           ,72.99
+           ,'Picked-up'
+           ,101
+           ,53
+		   )
+		   ,(
+		   504
+           ,'20240909'
+           ,89.99
+           ,'Out-for-delivery'
+           ,101
+           ,56
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[OrderItem]
+           ([itemNo]
+           ,[orderID]
+           ,[quantitySold]
+           ,[isbn])
+     VALUES
+           (
+		   1
+           ,500
+           ,1
+           ,1231231231231
+		   )
+		   ,(
+		   1
+           ,501
+           ,3
+           ,1112223334445
+		   )
+		   ,(
+		   1
+           ,504
+           ,1
+           ,1231231231231
+		   )
+		   ,(
+		   2
+           ,504
+           ,1
+           ,3334445556667
+		   )
+		   ,(
+		   3
+           ,504
+           ,1
+           ,1112223334445
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Rental]
+           ([rentalID]
+           ,[returnDate]
+           ,[rentalDate]
+           ,[cost]
+           ,[isbn]
+           ,[custID])
+     VALUES
+           (
+		   23
+           ,'20240928'
+           ,'20240902'
+           ,50.99
+           ,1231231231231
+           ,52
+		   )
+		   ,(
+		   24
+           ,'20241003'
+           ,'20240905'
+           ,25.99
+           ,3334445556667
+           ,56
+		   )
+		   ,(
+		   25
+           ,'20241003'
+           ,'20240905'
+           ,15.99
+           ,1112223334445
+           ,56
+		   )
+		   ,(
+		   26
+           ,'20241006'
+           ,'20240909'
+           ,72.99
+           ,3334445556667
+           ,55
+		   )
+		   ,(
+		   27
+           ,'20241006'
+           ,'20240909'
+           ,89.99
+           ,1112223334445
+           ,56
+		   )
+GO
+
+//***************************************************
+
+USE [DatabaseProject]
+GO
+
+INSERT INTO [dbo].[Book_Series]
+           ([series]
+           ,[isbn])
+     VALUES
+           (
+		   'Harry Man'
+           ,1231231231231
+		   )
+		   ,(
+		   'Ancient Greek'
+		   ,1112223334445
+		   )
+		   ,(
+		   'Starving Fun'
+		   ,5556667778889
+		   )
+GO
+
+//***************************************************
